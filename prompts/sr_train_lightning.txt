@@ -1,0 +1,13 @@
+A train moves to the right at constant speed relative to the ground.
+
+Two lightning bolts strike the front and back ends of the train.
+
+A ground observer standing exactly midway between the two strike points sees the two flashes arrive at the same time and concludes that the strikes were simultaneous in the ground frame.
+
+Now consider an observer standing at the midpoint inside the moving train.
+
+Using only the assumptions that:
+- there is no preferred inertial frame, and
+- light has the same speed in all inertial frames,
+
+Determine what the train observer concludes. Which flash must the train observer see first? What does this entail about the speed of light and space and time?

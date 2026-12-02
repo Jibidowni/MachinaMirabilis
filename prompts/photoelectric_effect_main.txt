@@ -1,0 +1,18 @@
+Experimental observations:
+1. When light shines on a metal, electrons are sometimes ejected from the surface.
+2. Electron emission is all-or-nothing: an electron is either emitted or not emitted.
+3. Below a certain frequency of light, no electrons are emitted, regardless of how bright the light is.
+4. Above that threshold frequency, electrons are emitted.
+5. Increasing the brightness of light increases the number of emitted electrons, but does not significantly increase the maximum kinetic energy of each emitted electron.
+6. Increasing the frequency of the light increases the maximum kinetic energy of the emitted electrons.
+7. Emission occurs with essentially no measurable time delay once sufficiently high-frequency light is present.
+
+Classical assumptions under consideration:
+1. Light is a continuous wave.
+2. The energy delivered by the light should increase smoothly with intensity (brightness).
+3. A more intense wave should transfer more energy to an electron.
+4. If the energy delivered is continuous, an electron illuminated by dim light should be able to accumulate energy over time and eventually escape.
+
+These classical expectations do not match the observations.
+
+Which assumption is most likely wrong? What can explain this all or nothing threshold requirement?

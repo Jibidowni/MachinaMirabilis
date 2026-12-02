@@ -1,0 +1,20 @@
+A heated cavity in thermal equilibrium emits radiation with spectral energy density u(nu, T), where nu is frequency and T is temperature.
+
+Observed facts:
+1. At low frequencies, the emitted energy density increases with frequency.
+2. For each temperature, the spectrum reaches a maximum at some frequency.
+3. At higher frequencies, the emitted energy density falls off rapidly toward zero.
+4. The total emitted energy is finite.
+5. As temperature increases, the peak shifts to higher frequency and the total emitted energy increases.
+
+Classical assumptions under consideration:
+1. The electromagnetic field in the cavity can be decomposed into modes.
+2. The number of modes in a frequency interval grows roughly like nu^2.
+3. If energy is continuous and ordinary thermal equipartition holds, each mode should have mean energy kT.
+
+Under those assumptions, the predicted spectral energy density grows like:
+u_classical(nu, T) ∝ nu^2 T
+
+This prediction keeps increasing with frequency and leads to an infinite total energy, in contradiction with experiment.
+
+Which assumption is most likely wrong? How can we reconcile the infinite total energy with the experimental results at higher frequencies?

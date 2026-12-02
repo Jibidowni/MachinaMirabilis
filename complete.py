@@ -1,4 +1,4 @@
-"""Complete plain text with the original GPT-1900 base checkpoint."""
+"""Complete plain text with the GPT-1900 base or physics-midtrained checkpoint."""
 
 import argparse
 import codecs
@@ -9,29 +9,51 @@ from pathlib import Path
 import sys
 import time
 
+from physics_prompts import TASKS, get_prompt
+
 ROOT = Path(__file__).resolve().parent
 MODEL_DIR = ROOT / "models" / "gpt1900-base"
 MODEL_ID = "mhla/gpt1900-d34-22btok"
 REVISION = "d6330f9f0a17ce13da36fb951d7987bb03e6fbd0"
 WEIGHTS = "model_010507.pt"
 META = "meta_010507.json"
+COMPLETION_MODELS = {
+    "base": dict(model_id=MODEL_ID, revision=REVISION, model_dir=MODEL_DIR,
+                 weights_name=WEIGHTS, metadata_name=META),
+    "midtrained": dict(
+        model_id="mhla/gpt1900-d34-physics-sft",
+        revision="9ca816a3c102d25164cc4bb94fd85a21d8cb06ba",
+        model_dir=ROOT / "models" / "gpt1900-midtrained",
+        weights_name="model_000404.pt", metadata_name="meta_000404.json",
+    ),
+}
 os.environ.setdefault("HF_HOME", str(ROOT / ".cache" / "huggingface"))
 os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
 
 
-def download():
+def download(*, model_id=MODEL_ID, revision=REVISION, model_dir=MODEL_DIR,
+             weights_name=WEIGHTS, metadata_name=META):
     from huggingface_hub import snapshot_download
 
-    print(f"Downloading {MODEL_ID} (about 10.6 GB) to {MODEL_DIR}", file=sys.stderr)
+    print(f"Downloading {model_id} (about 10.6 GB) to {model_dir}", file=sys.stderr)
     snapshot_download(
-        MODEL_ID,
-        revision=REVISION,
-        local_dir=MODEL_DIR,
-        allow_patterns=[WEIGHTS, META, "tokenizer/tokenizer.pkl", "nanochat/*.py"],
+        model_id,
+        revision=revision,
+        local_dir=model_dir,
+        allow_patterns=[weights_name, metadata_name, "tokenizer/tokenizer.pkl", "nanochat/*.py"],
     )
 
 
-def load_model():
+def download_source():
+    """Fetch the common pinned implementation without additional weights."""
+    from huggingface_hub import snapshot_download
+
+    snapshot_download(MODEL_ID, revision=REVISION, local_dir=MODEL_DIR,
+                      allow_patterns=["nanochat/*.py"])
+
+
+def load_model(*, model_dir=MODEL_DIR, weights_name=WEIGHTS, metadata_name=META,
+               label="base model"):
     import torch
 
     if not torch.cuda.is_available():
@@ -39,23 +61,25 @@ def load_model():
             "CUDA is unavailable. Check nvidia-smi and run this outside a sandbox "
             "that hides the GPU. This runner requires an NVIDIA GPU."
         )
-    required = [WEIGHTS, META, "tokenizer/tokenizer.pkl", "nanochat/gpt.py"]
-    if any(not (MODEL_DIR / name).is_file() for name in required):
-        raise RuntimeError("Model files are missing. Run: bash setup.sh")
-    # Use the implementation distributed with this exact checkpoint.
+    required = [weights_name, metadata_name, "tokenizer/tokenizer.pkl"]
+    if any(not (model_dir / name).is_file() for name in required):
+        raise RuntimeError("Model files are missing. Run this command with --download-only first.")
+    if not (MODEL_DIR / "nanochat/gpt.py").is_file():
+        raise RuntimeError("Model implementation is missing. Run this command with --download-only first.")
+    # All three checkpoints share this architecture; keys are checked strictly.
     sys.path.insert(0, str(MODEL_DIR))
     from nanochat.gpt import GPT, GPTConfig
     from nanochat.tokenizer import RustBPETokenizer
 
-    metadata = json.loads((MODEL_DIR / META).read_text())
+    metadata = json.loads((model_dir / metadata_name).read_text())
     config = GPTConfig(**metadata["model_config"])
-    tokenizer = RustBPETokenizer.from_directory(str(MODEL_DIR / "tokenizer"))
+    tokenizer = RustBPETokenizer.from_directory(str(model_dir / "tokenizer"))
     dtype = torch.float16  # Quadro RTX 5000 has FP16 support, but no native BF16.
-    print(f"Loading base model on {torch.cuda.get_device_name()} in mixed FP16/FP32...", file=sys.stderr)
+    print(f"Loading {label} on {torch.cuda.get_device_name()} in mixed FP16/FP32...", file=sys.stderr)
     with torch.device("meta"):
         model = GPT(config)
     # Read on the CPU and convert before transfer, avoiding two GPU-sized copies.
-    weights = torch.load(MODEL_DIR / WEIGHTS, map_location="cpu", mmap=True, weights_only=True)
+    weights = torch.load(model_dir / weights_name, map_location="cpu", mmap=True, weights_only=True)
     weights = {
         key.removeprefix("_orig_mod."): (
             value.to(dtype=torch.float32 if ".mlp.c_proj." in key else dtype)
@@ -109,26 +133,24 @@ class KVCache:
         self.cache_seqlens += count
 
 
-def complete(model, tokenizer, prompt, args):
-    import torch
-
-    bos = tokenizer.get_bos_token_id()
-    tokens = tokenizer.encode(prompt, prepend=bos)
-    total = len(tokens) + args.max_tokens
+def check_context(model, tokens, max_tokens):
+    total = len(tokens) + max_tokens
     if total > model.config.sequence_len:
         raise ValueError(
-            f"Prompt ({len(tokens)} tokens, including BOS) + requested completion "
-            f"({args.max_tokens}) exceeds the {model.config.sequence_len}-token context. "
+            f"Input ({len(tokens)} tokens, including delimiters) + requested completion "
+            f"({max_tokens}) exceeds the {model.config.sequence_len}-token context. "
             "Shorten the prompt or reduce --max-tokens."
         )
-    cache = KVCache(model.config, total, model.get_device(), torch.float16)
+
+
+def generate_tokens(model, tokens, args, *, stop_ids):
+    """Stream generated token IDs for completion or a rendered conversation."""
+    import torch
+
+    check_context(model, tokens, args.max_tokens)
+    cache = KVCache(model.config, len(tokens) + args.max_tokens, model.get_device(), torch.float16)
     rng = torch.Generator(device=model.get_device()).manual_seed(args.seed)
     ids = torch.tensor([tokens], device=model.get_device(), dtype=torch.long)
-    decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
-    generated = 0
-    torch.cuda.synchronize()
-    started = time.perf_counter()
-    print(prompt, end="", flush=True)
     with torch.inference_mode(), torch.autocast("cuda", dtype=torch.float16):
         for _ in range(args.max_tokens):
             logits = model(ids, kv_cache=cache)[:, -1, :]
@@ -143,12 +165,26 @@ def complete(model, tokenizer, prompt, args):
                 probabilities = torch.softmax(logits / args.temperature, dim=-1)
                 next_id = torch.multinomial(probabilities, 1, generator=rng)
             token = next_id.item()
-            # BOS also delimits documents: stop before a new unrelated document.
-            if token == bos:
+            if token in stop_ids:
                 break
-            print(decoder.decode(tokenizer.enc.decode_single_token_bytes(token)), end="", flush=True)
-            generated += 1
+            yield token
             ids = next_id
+
+
+def complete(model, tokenizer, prompt, args):
+    import torch
+
+    bos = tokenizer.get_bos_token_id()
+    tokens = tokenizer.encode(prompt, prepend=bos)
+    check_context(model, tokens, args.max_tokens)
+    decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
+    generated = 0
+    torch.cuda.synchronize()
+    started = time.perf_counter()
+    print(prompt, end="", flush=True)
+    for token in generate_tokens(model, tokens, args, stop_ids={bos}):
+        print(decoder.decode(tokenizer.enc.decode_single_token_bytes(token)), end="", flush=True)
+        generated += 1
     print(decoder.decode(b"", final=True), flush=True)
     torch.cuda.synchronize()
     elapsed = time.perf_counter() - started
@@ -166,7 +202,9 @@ def main():
     prompts.add_argument("prompt", nargs="?", help="Opening text to continue (no chat formatting)")
     prompts.add_argument("--prompt-file", type=Path, help="Read the opening text from a UTF-8 file")
     prompts.add_argument("--interactive", action="store_true", help="Keep the model loaded for successive prompts")
-    parser.add_argument("--download-only", action="store_true", help="Download the pinned base checkpoint and source")
+    prompts.add_argument("--task", choices=TASKS, help="Use one of the author's original physics evaluation prompts")
+    parser.add_argument("--model", choices=COMPLETION_MODELS, default="base")
+    parser.add_argument("--download-only", action="store_true", help="Download the selected checkpoint and source")
     parser.add_argument("--max-tokens", type=int, default=200)
     parser.add_argument("--temperature", type=float, default=0.8, help="0 selects the most likely token each step")
     parser.add_argument("--top-k", type=int, default=50, help="0 samples from the full vocabulary")
@@ -175,11 +213,17 @@ def main():
     if args.max_tokens < 1 or args.top_k < 0 or not math.isfinite(args.temperature) or args.temperature < 0:
         parser.error("Use --max-tokens >= 1, --top-k >= 0, and a finite --temperature >= 0.")
     if args.download_only:
-        download()
+        download(**COMPLETION_MODELS[args.model])
+        if args.model != "base":
+            download_source()
         return
-    if args.prompt is None and args.prompt_file is None and not args.interactive:
-        parser.error("Provide opening text, --prompt-file, or --interactive.")
-    model, tokenizer = load_model()
+    if args.prompt is None and args.prompt_file is None and args.task is None and not args.interactive:
+        parser.error("Provide opening text, --prompt-file, --task, or --interactive.")
+    spec = COMPLETION_MODELS[args.model]
+    model, tokenizer = load_model(
+        model_dir=spec["model_dir"], weights_name=spec["weights_name"],
+        metadata_name=spec["metadata_name"], label=f"{args.model} model",
+    )
     if args.interactive:
         print("Enter an opening passage; each completion starts fresh. Use /quit to exit.", file=sys.stderr)
         while True:
@@ -196,7 +240,10 @@ def main():
             except ValueError as error:
                 print(error, file=sys.stderr)
     else:
-        prompt = args.prompt_file.read_text(encoding="utf-8") if args.prompt_file else args.prompt
+        if args.task:
+            prompt = get_prompt(args.task)
+        else:
+            prompt = args.prompt_file.read_text(encoding="utf-8") if args.prompt_file else args.prompt
         complete(model, tokenizer, prompt, args)
 
 

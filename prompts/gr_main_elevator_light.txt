@@ -1,0 +1,18 @@
+You are given only the following thought experiment and observations.
+
+1. Imagine a sealed elevator far out in space, away from planets and stars.
+2. If the elevator accelerates upward at 9.8 m/s^2, an observer inside would feel pressed to the floor exactly as a person standing on Earth feels their weight.
+3. If the observer dropped an object inside the elevator, it would fall to the floor just as it does in an ordinary gravitational field.
+4. This suggests that, at least locally, acceleration and gravity are physically equivalent.
+
+Now consider light:
+5. Suppose a beam of light enters one side of the accelerating elevator and travels straight across toward the other side.
+6. While the light is crossing, the elevator continues accelerating upward.
+7. To the observer inside, the light beam will appear to curve downward.
+
+This creates a puzzle:
+- If acceleration can imitate gravity,
+- and light bends in an accelerating frame,
+- then light should also bend in a gravitational field.
+
+But light has no mass, so why should gravity affect it at all if gravity is just an ordinary force acting on mass?

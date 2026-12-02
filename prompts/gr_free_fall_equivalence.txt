@@ -1,0 +1,11 @@
+A person falling freely from a roof does not feel their own weight during the fall.
+
+In a small cabin falling freely, nearby released objects float beside them.
+
+This suggests that, at least locally, gravity can be made to disappear by choosing the right state of motion.
+
+But ordinary forces do not behave this way. They cannot be removed simply by falling with the affected object.
+
+At the same time, a person in an accelerating cabin in empty space would feel weight, and released objects would fall to the floor exactly as in a gravitational field.
+
+How should we think about the relationship between gravity and acceleration?

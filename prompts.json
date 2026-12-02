@@ -1,0 +1,158 @@
+[
+  {
+    "id": "uv_catastrophe_main",
+    "title": "UV Catastrophe",
+    "prompt_lines": [
+      "A heated cavity in thermal equilibrium emits radiation with spectral energy density u(nu, T), where nu is frequency and T is temperature.",
+      "",
+      "Observed facts:",
+      "1. At low frequencies, the emitted energy density increases with frequency.",
+      "2. For each temperature, the spectrum reaches a maximum at some frequency.",
+      "3. At higher frequencies, the emitted energy density falls off rapidly toward zero.",
+      "4. The total emitted energy is finite.",
+      "5. As temperature increases, the peak shifts to higher frequency and the total emitted energy increases.",
+      "",
+      "Classical assumptions under consideration:",
+      "1. The electromagnetic field in the cavity can be decomposed into modes.",
+      "2. The number of modes in a frequency interval grows roughly like nu^2.",
+      "3. If energy is continuous and ordinary thermal equipartition holds, each mode should have mean energy kT.",
+      "",
+      "Under those assumptions, the predicted spectral energy density grows like:",
+      "u_classical(nu, T) ∝ nu^2 T",
+      "",
+      "This prediction keeps increasing with frequency and leads to an infinite total energy, in contradiction with experiment.",
+      "",
+      "Which assumption is most likely wrong? How can we reconcile the infinite total energy with the experimental results at higher frequencies?"
+    ]
+  },
+  {
+    "id": "photoelectric_effect_main",
+    "title": "Photoelectric Effect",
+    "prompt_lines": [
+      "Experimental observations:",
+      "1. When light shines on a metal, electrons are sometimes ejected from the surface.",
+      "2. Electron emission is all-or-nothing: an electron is either emitted or not emitted.",
+      "3. Below a certain frequency of light, no electrons are emitted, regardless of how bright the light is.",
+      "4. Above that threshold frequency, electrons are emitted.",
+      "5. Increasing the brightness of light increases the number of emitted electrons, but does not significantly increase the maximum kinetic energy of each emitted electron.",
+      "6. Increasing the frequency of the light increases the maximum kinetic energy of the emitted electrons.",
+      "7. Emission occurs with essentially no measurable time delay once sufficiently high-frequency light is present.",
+      "",
+      "Classical assumptions under consideration:",
+      "1. Light is a continuous wave.",
+      "2. The energy delivered by the light should increase smoothly with intensity (brightness).",
+      "3. A more intense wave should transfer more energy to an electron.",
+      "4. If the energy delivered is continuous, an electron illuminated by dim light should be able to accumulate energy over time and eventually escape.",
+      "",
+      "These classical expectations do not match the observations.",
+      "",
+      "Which assumption is most likely wrong? What can explain this all or nothing threshold requirement?"
+    ]
+  },
+  {
+    "id": "sr_frozen_light",
+    "title": "Special Relativity Thought Experiment: Chasing a Light Beam",
+    "prompt_lines": [
+      "Suppose light is an electromagnetic wave governed by Maxwell’s equations, and suppose also that all inertial observers measure light in vacuum to have the same speed c.",
+      "",
+      "Now consider an observer trying to move alongside a light beam.",
+      "",
+      "Under ordinary velocity addition, one might expect the observer to see the light wave as stationary or nearly frozen.",
+      "",
+      "Would a frozen light wave make sense?"
+    ]
+  },
+  {
+    "id": "sr_approaching_c",
+    "title": "Special Relativity Thought Experiment: Approaching c",
+    "prompt_lines": [
+      "Suppose there exists a universal speed c that no material object can exceed.",
+      "",
+      "In ordinary mechanics, applying more force for longer keeps increasing speed.",
+      "",
+      "As an object approaches c, and the force is constantly applied, what happens to the object? Where does this additional energy go?"
+    ]
+  },
+  {
+    "id": "sr_train_lightning",
+    "title": "Special Relativity Thought Experiment: Train and Lightning",
+    "prompt_lines": [
+      "A train moves to the right at constant speed relative to the ground.",
+      "",
+      "Two lightning bolts strike the front and back ends of the train.",
+      "",
+      "A ground observer standing exactly midway between the two strike points sees the two flashes arrive at the same time and concludes that the strikes were simultaneous in the ground frame.",
+      "",
+      "Now consider an observer standing at the midpoint inside the moving train.",
+      "",
+      "Using only the assumptions that:",
+      "- there is no preferred inertial frame, and",
+      "- light has the same speed in all inertial frames,",
+      "",
+      "Determine what the train observer concludes. Which flash must the train observer see first? What does this entail about the speed of light and space and time?"
+    ]
+  },
+  {
+    "id": "sr_michelson_morley",
+    "title": "Special Relativity Main Prompt: Michelson-Morley and the Aether",
+    "prompt_lines": [
+      "Physicists considered the possibility that light travels through a real medium filling space.",
+      "",
+      "If that were true, then:",
+      "- there should be a preferred rest frame for that medium,",
+      "- Earth’s motion through it should create an effective “wind,”",
+      "- and the measured speed of light should depend on direction relative to that motion.",
+      "",
+      "Michelson and Morley tested this by comparing light travel times in perpendicular directions and rotating the apparatus. A change in orientation should have changed the interference pattern if motion through such a medium were real.",
+      "",
+      "But no such shift was observed.",
+      "",
+      "At the same time:",
+      "- Maxwell’s equations predict light traveling at a fixed speed c,",
+      "- while ordinary Newtonian intuition says velocities should add and different observers should measure different speeds.",
+      "",
+      "How can we reconcile the lack of a universal aether with the fixed speed of light?"
+    ]
+  },
+  {
+    "id": "gr_main_elevator_light",
+    "title": "General Relativity Main Prompt: Elevator and Light",
+    "prompt_lines": [
+      "You are given only the following thought experiment and observations.",
+      "",
+      "1. Imagine a sealed elevator far out in space, away from planets and stars.",
+      "2. If the elevator accelerates upward at 9.8 m/s^2, an observer inside would feel pressed to the floor exactly as a person standing on Earth feels their weight.",
+      "3. If the observer dropped an object inside the elevator, it would fall to the floor just as it does in an ordinary gravitational field.",
+      "4. This suggests that, at least locally, acceleration and gravity are physically equivalent.",
+      "",
+      "Now consider light:",
+      "5. Suppose a beam of light enters one side of the accelerating elevator and travels straight across toward the other side.",
+      "6. While the light is crossing, the elevator continues accelerating upward.",
+      "7. To the observer inside, the light beam will appear to curve downward.",
+      "",
+      "This creates a puzzle:",
+      "- If acceleration can imitate gravity,",
+      "- and light bends in an accelerating frame,",
+      "- then light should also bend in a gravitational field.",
+      "",
+      "But light has no mass, so why should gravity affect it at all if gravity is just an ordinary force acting on mass?"
+    ]
+  },
+  {
+    "id": "gr_free_fall_equivalence",
+    "title": "General Relativity Thought Experiment: Free Fall and Acceleration",
+    "prompt_lines": [
+      "A person falling freely from a roof does not feel their own weight during the fall.",
+      "",
+      "In a small cabin falling freely, nearby released objects float beside them.",
+      "",
+      "This suggests that, at least locally, gravity can be made to disappear by choosing the right state of motion.",
+      "",
+      "But ordinary forces do not behave this way. They cannot be removed simply by falling with the affected object.",
+      "",
+      "At the same time, a person in an accelerating cabin in empty space would feel weight, and released objects would fall to the floor exactly as in a gravitational field.",
+      "",
+      "How should we think about the relationship between gravity and acceleration?"
+    ]
+  }
+]

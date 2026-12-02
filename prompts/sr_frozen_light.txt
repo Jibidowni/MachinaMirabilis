@@ -1,0 +1,7 @@
+Suppose light is an electromagnetic wave governed by Maxwell’s equations, and suppose also that all inertial observers measure light in vacuum to have the same speed c.
+
+Now consider an observer trying to move alongside a light beam.
+
+Under ordinary velocity addition, one might expect the observer to see the light wave as stationary or nearly frozen.
+
+Would a frozen light wave make sense?

@@ -1,0 +1,16 @@
+Physicists considered the possibility that light travels through a real medium filling space.
+
+If that were true, then:
+- there should be a preferred rest frame for that medium,
+- Earth’s motion through it should create an effective “wind,”
+- and the measured speed of light should depend on direction relative to that motion.
+
+Michelson and Morley tested this by comparing light travel times in perpendicular directions and rotating the apparatus. A change in orientation should have changed the interference pattern if motion through such a medium were real.
+
+But no such shift was observed.
+
+At the same time:
+- Maxwell’s equations predict light traveling at a fixed speed c,
+- while ordinary Newtonian intuition says velocities should add and different observers should measure different speeds.
+
+How can we reconcile the lack of a universal aether with the fixed speed of light?

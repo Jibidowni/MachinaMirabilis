@@ -12,3 +12,5 @@ fi
 .tools/bin/uv pip install --python .venv/bin/python torch==2.9.1 --index-url https://download.pytorch.org/whl/cu128
 .tools/bin/uv pip install --python .venv/bin/python -r requirements.txt
 .venv/bin/python complete.py --download-only
+.venv/bin/python complete.py --model midtrained --download-only
+.venv/bin/python chat.py --download-only
